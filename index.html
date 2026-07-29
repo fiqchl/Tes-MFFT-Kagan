@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Aplikasi MFFT (Kagan)</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 1vh 1vw; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        .container { background: white; padding: 2vh 3vw; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); width: 95vw; max-width: 1400px; min-height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-sizing: border-box; }
+        .hidden { display: none !important; }
+        .button-group { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; }
+        button { background-color: #2c3e50; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 16px; transition: background-color 0.3s; width: 80%; max-width: 300px; }
+        button:hover { background-color: #1a252f; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 400px; max-height: 90vh; overflow-y: auto; text-align: left; box-sizing: border-box; }
+        .modal-content-center { text-align: center; }
+        .modal-content label { font-weight: bold; font-size: 14px; color: #333;}
+        .modal-content input, .modal-content select { width: 100%; padding: 10px; margin: 8px 0 20px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
+        .modal-content button { width: 100%; max-width: none; margin: 10px 0 0 0; }
+        #test-page { justify-content: flex-start; padding-top: 1vh; }
+        h2#question-number { margin: 0 0 1vh 0; font-size: clamp(1.2rem, 2vh, 1.8rem); }
+        .target-image { width: 25vh; height: 25vh; border: 3px solid #2c3e50; margin: 0 auto 2vh auto; display: flex; justify-content: center; align-items: center; background-color: #fff; border-radius: 8px; box-sizing: border-box; padding: 5px; }
+        .grid-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5vw; width: 100%; max-width: 1100px; margin: 0 auto; }
+        .grid-item { border: 2px solid #ddd; aspect-ratio: 1 / 1; display: flex; justify-content: center; align-items: center; cursor: pointer; border-radius: 8px; background-color: #fff; transition: transform 0.1s, border-color 0.2s; box-sizing: border-box; width: 100%; padding: 5px; overflow: hidden; }
+        .grid-item:hover { border-color: #3498db; transform: translateY(-2px); }
+        #feedback-msg { margin-top: 1vh; font-size: clamp(16px, 2vh, 20px); height: 24px; }
+        #instruction-page div { font-size: clamp(14px, 1.5vh, 18px); }
+        #btn-retry { background-color: #e74c3c; font-size: 16px; margin-top: 20px; }
+        #btn-retry:hover { background-color: #c0392b; }
+        .uji-coba-title { color: #8e44ad !important; } 
+    </style>
+</head>
+<body>
+
+<div id="main-menu" class="container">
+    <h1 style="color: #2c3e50; margin-bottom: 30px;">Aplikasi Matching Familiar Figure Test Kagan</h1>
+    <div class="button-group">
+        <button onclick="showIdentityModal()">Mulai Tes</button>
+        <button onclick="showDeveloperModal()">Tentang Developer</button>
+    </div>
+</div>
+
+<div id="identity-modal" class="modal hidden">
+    <div class="modal-content">
+        <h3 style="margin-top: 0; color: #2c3e50;">Isi Identitas</h3>
+        <label>Nama Lengkap:</label>
+        <input type="text" id="subject-name" placeholder="Ketik nama...">
+        <label>Jenis Kelamin:</label>
+        <select id="subject-gender">
+            <option value="" disabled selected>Pilih jenis kelamin...</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+        </select>
+        <label>Kelas:</label>
+        <select id="subject-class">
+            <option value="" disabled selected>Pilih kelas...</option>
+            <option value="10">Kelas 10</option>
+            <option value="11">Kelas 11</option>
+            <option value="12">Kelas 12</option>
+        </select>
+        <label>Nomor yang Dapat Dihubungi:</label>
+        <input type="tel" id="subject-contact" placeholder="Ketik nomor HP/WA...">
+        <button onclick="submitIdentity()">Lanjut ke Petunjuk</button>
+    </div>
+</div>
+
+<div id="developer-modal" class="modal hidden">
+    <div class="modal-content">
+        <h3 style="margin-top: 0; color: #2c3e50;">Tentang Developer</h3>
+        <p style="line-height: 1.6; color: #555;">Aplikasi ini dikembangkan oleh Taufiqqurrohman Tito, seorang mahasiswa Jurusan Pendidikan Matematika di Universitas Negeri Malang (UM). Aplikasi ini dirancang secara khusus untuk memfasilitasi penelitian dan pengambilan data terkait gaya kognitif Kagan.</p>
+        <p style="line-height: 1.6; color: #555;">Untuk saran, kolaborasi, atau pertanyaan lebih lanjut, silakan hubungi melalui:</p>
+        <p style="line-height: 1.6; color: #555;">Email: taufiqqurrohmantito@gmail.com</p>
+        <button onclick="hideDeveloperModal()">Tutup</button>
+    </div>
+</div>
+
+<div id="instruction-page" class="container hidden">
+    <h2 style="color: #2c3e50;">Petunjuk Pengerjaan</h2>
+    <div style="text-align: left; background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; line-height: 1.6; width: 100%; max-width: 600px;">
+        <p>1. Kamu akan melihat <b>1 gambar acuan</b> di bagian atas, dan <b>8 gambar variasi</b> di bagian bawah.</p>
+        <p>2. Tugasmu adalah memilih <b>SATU</b> gambar dari 8 variasi tersebut yang <b>PERSIS SAMA</b> dengan gambar acuan.</p>
+        <p>3. Jika tebakanmu salah, kamu akan diberi kesempatan untuk mencermati dan memilih lagi sampai menemukan jawaban yang benar.</p>
+        <p>4. Untuk memastikan kamu paham cara mengerjakannya, kamu akan mengerjakan <b>2 soal uji coba (P1 & P2)</b> terlebih dahulu.</p>
+    </div>
+    <button onclick="startUjiCoba()" style="max-width: 600px; background-color: #8e44ad;">Mulai Uji Coba</button>
+</div>
+
+<div id="transition-modal" class="modal hidden">
+    <div class="modal-content modal-content-center">
+        <h2 style="margin-top: 0; color: #2c3e50;">Uji Coba Selesai!</h2>
+        <p style="line-height: 1.6; color: #555; margin-bottom: 20px;">Kamu telah menyelesaikan 2 soal percobaan. Mulai dari titik ini, waktu dan ketelitianmu akan mulai dicatat.</p>
+        <h3 style="color: #c0392b;">Mulai tes sekarang?</h3>
+        <button onclick="startRealTest()" style="background-color: #27ae60; font-size: 18px; margin-top: 10px;">Mulai</button>
+    </div>
+</div>
+
+<div id="test-page" class="container hidden">
+    <h2 id="question-number" style="color: #7f8c8d;">Soal 1 / 13</h2>
+    <div class="target-image" id="target-img"></div>
+    <div class="grid-container" id="choices-grid"></div>
+    <p id="feedback-msg" style="color: red; font-weight: bold;"></p>
+</div>
+
+<div id="end-page" class="container hidden">
+    <h1 style="color: #2c3e50;">Tes Selesai!</h1>
+    <p style="font-size: 18px; margin-bottom: 20px;">Terima kasih, seluruh rangkaian tes telah diselesaikan.</p>
+    <p id="final-status" style="font-size: 18px; font-weight: bold; color: #f39c12;">Menyimpan data, mohon tunggu...</p>
+    <button id="btn-retry" class="hidden" onclick="sendDataToCloud()">Coba Kirim Ulang</button>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxJOxRC3a4pNNOvGS47R_2ccFWclfYdR8e0fWUer4alJ_fgeN-M4hhZhVONmgJK1bOU/exec'; 
+
+    const formatGambar = ".jpg"; 
+    const totalQuestions = 13;
+    const correctAnswers = [6, 4, 5, 8, 6, 5, 6, 3, 1, 1, 3, 7, 4]; 
+    const totalUjiCoba = 2;
+    const correctAnswersUjiCoba = [4, 6]; 
+    
+    let isUjiCobaMode = false;
+    let currentQ = 1;
+    let startTime = 0;
+    let firstClickTime = 0;
+    let clickTrace = [];
+    let hasClicked = false;
+    
+    let identity = { name: '', gender: '', grade: '', contact: '' };
+    let results = []; 
+
+    function preloadImages() {
+        const imageUrls = [];
+        
+        for (let i = 1; i <= totalUjiCoba; i++) {
+            imageUrls.push(`gambar/p${i}_target${formatGambar}`);
+            for (let j = 1; j <= 8; j++) {
+                imageUrls.push(`gambar/p${i}_gambar_${j}${formatGambar}`);
+            }
+        }
+        
+        for (let i = 1; i <= totalQuestions; i++) {
+            imageUrls.push(`gambar/soal_${i}_target${formatGambar}`);
+            for (let j = 1; j <= 8; j++) {
+                imageUrls.push(`gambar/soal_${i}_gambar_${j}${formatGambar}`);
+            }
+        }
+        
+        imageUrls.forEach(url => {
+            const img = new Image();
+            img.src = url;
+        });
+    }
+
+    window.onload = preloadImages;
+
+    function showIdentityModal() { document.getElementById('identity-modal').classList.remove('hidden'); }
+    function showDeveloperModal() { document.getElementById('developer-modal').classList.remove('hidden'); }
+    function hideDeveloperModal() { document.getElementById('developer-modal').classList.add('hidden'); }
+
+    window.addEventListener('click', function(event) {
+        let idModal = document.getElementById('identity-modal');
+        let devModal = document.getElementById('developer-modal');
+        if (event.target === idModal) idModal.classList.add('hidden');
+        if (event.target === devModal) devModal.classList.add('hidden');
+    });
+
+    function submitIdentity() {
+        const name = document.getElementById('subject-name').value;
+        const gender = document.getElementById('subject-gender').value;
+        const grade = document.getElementById('subject-class').value;
+        const contact = document.getElementById('subject-contact').value;
+        if(name.trim() === '' || gender === '' || grade === '') {
+            alert('Harap lengkapi Nama, Jenis Kelamin, dan Kelas!'); return;
+        }
+        identity.name = name; identity.gender = gender; identity.grade = grade; identity.contact = contact;
+        document.getElementById('identity-modal').classList.add('hidden');
+        document.getElementById('main-menu').classList.add('hidden');
+        document.getElementById('instruction-page').classList.remove('hidden');
+    }
+
+    function startUjiCoba() {
+        document.getElementById('instruction-page').classList.add('hidden');
+        document.getElementById('test-page').classList.remove('hidden');
+        isUjiCobaMode = true;
+        currentQ = 1;
+        loadQuestion();
+    }
+
+    function startRealTest() {
+        document.getElementById('transition-modal').classList.add('hidden');
+        isUjiCobaMode = false;
+        currentQ = 1; 
+        results = []; 
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        let qTitle = document.getElementById('question-number');
+        let targetDiv = document.getElementById('target-img');
+        const grid = document.getElementById('choices-grid');
+        
+        document.getElementById('feedback-msg').innerText = "";
+        firstClickTime = 0; clickTrace = []; hasClicked = false;
+        grid.innerHTML = ''; 
+        
+        if (isUjiCobaMode) {
+            qTitle.innerText = `Uji Coba P${currentQ} / P${totalUjiCoba}`;
+            qTitle.className = "uji-coba-title";
+            targetDiv.innerHTML = `<img src="gambar/p${currentQ}_target${formatGambar}" style="width: 100%; height: 100%; object-fit: contain;" alt="Target Uji Coba">`;
+            for(let i = 1; i <= 8; i++) {
+                let div = document.createElement('div'); div.className = 'grid-item';
+                div.innerHTML = `<img src="gambar/p${currentQ}_gambar_${i}${formatGambar}" style="width: 100%; height: 100%; object-fit: contain;" alt="Gambar ${i}">`;
+                div.onclick = () => handleChoice(i, div); grid.appendChild(div);
+            }
+        } else {
+            qTitle.innerText = `Soal ${currentQ} dari ${totalQuestions}`;
+            qTitle.className = ""; 
+            targetDiv.innerHTML = `<img src="gambar/soal_${currentQ}_target${formatGambar}" style="width: 100%; height: 100%; object-fit: contain;" alt="Gambar Target">`;
+            for(let i = 1; i <= 8; i++) {
+                let div = document.createElement('div'); div.className = 'grid-item';
+                div.innerHTML = `<img src="gambar/soal_${currentQ}_gambar_${i}${formatGambar}" style="width: 100%; height: 100%; object-fit: contain;" alt="Gambar ${i}">`;
+                div.onclick = () => handleChoice(i, div); grid.appendChild(div);
+            }
+        }
+        
+        setTimeout(() => {
+            startTime = performance.now();
+        }, 50); 
+    }
+
+    function handleChoice(choiceNum, element) {
+        const currentTime = performance.now();
+        if (!hasClicked) { firstClickTime = (currentTime - startTime) / 1000; hasClicked = true; }
+        clickTrace.push(`Gambar ${choiceNum}`);
+        
+        let isCorrect = isUjiCobaMode ? (choiceNum === correctAnswersUjiCoba[currentQ - 1]) : (choiceNum === correctAnswers[currentQ - 1]);
+        
+        if (isCorrect) {
+            
+            element.style.backgroundColor = '#d4edda'; element.style.borderColor = '#28a745';
+            let feedback = document.getElementById('feedback-msg');
+            feedback.style.color = '#28a745'; feedback.innerText = "Tepat!";
+            
+            let allItems = document.getElementsByClassName('grid-item');
+            for(let item of allItems) item.onclick = null;
+            
+            if (!isUjiCobaMode) {
+                results.push({
+                    L: firstClickTime.toFixed(3),
+                    P: clickTrace.length, 
+                    J: clickTrace.join(' -> ')
+                });
+            }
+            
+            setTimeout(() => {
+                currentQ++;
+                if (isUjiCobaMode) {
+                    if (currentQ > totalUjiCoba) { document.getElementById('transition-modal').classList.remove('hidden'); } 
+                    else { loadQuestion(); }
+                } else {
+                    if (currentQ > totalQuestions) { sendDataToCloud(); } 
+                    else { loadQuestion(); }
+                }
+            }, 1000);
+        } else {
+            element.style.backgroundColor = '#f8d7da'; element.style.borderColor = '#dc3545'; element.onclick = null;
+            let feedback = document.getElementById('feedback-msg');
+            feedback.style.color = '#dc3545'; feedback.innerText = "Salah, silakan cari lagi!";
+        }
+    }
+
+    function sendDataToCloud() {
+        if(scriptURL === 'MASUKKAN_LINK_RAHASIA_DI_SINI') {
+            alert("Error: Link Rahasia Google Sheets terbaru belum dimasukkan ke dalam kode HTML!");
+            return;
+        }
+
+        document.getElementById('test-page').classList.add('hidden');
+        document.getElementById('end-page').classList.remove('hidden');
+        let statusEl = document.getElementById('final-status');
+        let retryBtn = document.getElementById('btn-retry');
+        
+        statusEl.innerText = "Menyimpan data ke Cloud, mohon tunggu...";
+        statusEl.style.color = "#f39c12"; retryBtn.classList.add('hidden'); 
+
+        let finalRow = [
+            identity.name,
+            identity.gender,
+            identity.grade,
+            identity.contact
+        ];
+
+        let totalL = 0, totalP = 0;
+        let numQ = results.length;
+
+        for(let i=0; i<numQ; i++) {
+            finalRow.push(results[i].L);
+            totalL += parseFloat(results[i].L);
+        }
+        finalRow.push((totalL / numQ).toFixed(3));
+
+        for(let i=0; i<numQ; i++) {
+            finalRow.push(results[i].P);
+            totalP += parseInt(results[i].P);
+        }
+        finalRow.push((totalP / numQ).toFixed(3));
+
+        for(let i=0; i<numQ; i++) {
+            finalRow.push(results[i].J);
+        }
+
+        fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(finalRow)
+        }).then(response => {
+            statusEl.innerText = "Data berhasil dikirim! Silakan tutup halaman ini.";
+            statusEl.style.color = "#27ae60"; 
+        }).catch(error => {
+            statusEl.innerText = "Pengiriman gagal! Pastikan perangkat terhubung internet. Pesan Error: " + error.message;
+            statusEl.style.color = "#dc3545"; retryBtn.classList.remove('hidden'); 
+        });
+    }
+</script>
+</body>
+</html>
